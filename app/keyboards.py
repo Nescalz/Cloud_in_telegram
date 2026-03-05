@@ -10,8 +10,8 @@ from aiosqlite import connect
 main = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Отменить заявку", callback_data="cancel")]])
 
 start = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Загрузить файл", callback_data="upload")], 
-                                              [InlineKeyboardButton(text="Выгрузить файл", callback_data="download")],
-                                              [InlineKeyboardButton(text="Добавление аккаунта", callback_data="sell")],
+                                              [InlineKeyboardButton(text="Выгрузить файл", callback_data="load")],
+                                              [InlineKeyboardButton(text="Добавление аккаунта", callback_data="addAdmin")],
                                               [InlineKeyboardButton(text="Выдать доступ к файлам другому боту(soon..)", callback_data="share")]])
 def verif():
     length = 8
@@ -20,7 +20,7 @@ def verif():
 
 async def upload(unloadAvailable, id):
     async with connect('database.db') as db:
-        async with db.execute('SELECT files_in_process FROM Users WHERE telegram_id = ?', (id,)) as cursor:
+        async with db.execute('SELECT files_in_process FROM Users WHERE telegram_id = ?', (id,)) as cursor: #Сделать систему занят/незанят 
             row = await cursor.fetchone()
             result = ast.literal_eval(row[0])
         await db.close()
@@ -43,7 +43,14 @@ async def upload(unloadAvailable, id):
 
     return text, keyb
 
-    
+async def load_file(loadAvailable):
+    if loadAvailable == []:
+        text = "У вас нет доступных для загрузки файлов!"
+    else:
+        text = "Выбирите доступные для загрузки файлы"
+        keyb = []
+        for x, i in enumerate(sorted(loadAvailable)):
+            keyb.append([InlineKeyboardButton(text=i, callback_data=f"loadfile_{x}")]) #необходимо сделать защину на случай изменения порядка файлов
+        keyb = InlineKeyboardMarkup(inline_keyboard=keyb)
 
-
-
+    return text, keyb

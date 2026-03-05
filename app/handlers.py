@@ -56,3 +56,22 @@ async def verif(callback: CallbackQuery, state: FSMContext):
     files = await func.upload(file_id, callback.from_user.id)
     # for file in files:
     #     await callback.message.answer_document(file)
+
+@router.callback_query(F.data == "load")
+async def main(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    loadAvailable = await func.loadAvailable(callback.from_user.id)
+    text, keyb = await kb.load_file(loadAvailable.keys())
+    await callback.message.answer(text, reply_markup=keyb)
+
+@router.callback_query(F.data.startswith("loadfile_"))
+async def verif(callback: CallbackQuery, state: FSMContext):
+    await callback.answer()
+    file_id = int(callback.data.split("_")[-1])
+    result = await func.load_file(file_id, callback.from_user.id)
+    if result:
+        text = "Файл успешно загружен!"
+    else:
+        text = "Произошла ошибка при загрузки файла!"
+    await callback.message.answer(text)
+
